@@ -11,3 +11,9 @@ Public home page and privacy policy for the Fakkerni Android app, served by GitH
 
 - Home: https://amrcs92.github.io/fakkerni-site/ · العربية: https://amrcs92.github.io/fakkerni-site/ar/
 - Privacy policy: https://amrcs92.github.io/fakkerni-site/privacy.html · العربية: https://amrcs92.github.io/fakkerni-site/ar/privacy.html
+
+## Support · ادعمني
+
+Fakkerni is free. If it helps you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/amrashraf92) ☕
+
+تطبيق فكّرني مجاني. إذا أفادك، يمكنك أن [تدعمني بفنجان قهوة على Ko-fi](https://ko-fi.com/amrashraf92) ☕
