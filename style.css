@@ -202,35 +202,36 @@ section.block { padding: 88px 0; }
 .gallery .phone { position: static; width: 220px; padding: 7px; border-radius: 32px; }
 .gallery .phone img { border-radius: 26px; }
 .gallery figcaption { margin-top: 12px; font-weight: 500; color: var(--ink2); font-size: 15px; }
-/* Previous / next arrows: desktop with a mouse only; touch screens swipe. Centred on the phones (8px top
-   padding + half of a 220px-wide phone frame). The arrows point the reading way, so Arabic mirrors them. */
-.gallery-wrap { position: relative; }
+/* Previous / next arrows: desktop with a mouse only; touch screens swipe. Each arrow has its own column
+   beside the gallery, so it never covers a screenshot. Centred on the phones (8px top padding + half of a
+   472px phone frame). Grid columns follow the reading way, and Arabic mirrors the chevrons. */
 .gallery-nav { display: none; }
 @media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  .gallery-wrap {
+    display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; grid-template-areas: 'prev gallery next';
+    column-gap: 16px; align-items: start;
+  }
+  .gallery { grid-area: gallery; }
   .gallery-nav {
-    position: absolute; top: 244px; z-index: 2; translate: 0 -50%;
-    display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
+    display: grid; place-items: center; width: 48px; height: 48px; padding: 0; margin-top: 220px;
     border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
     background: var(--surface); color: var(--ink); box-shadow: var(--card-shadow);
     transition: opacity var(--t-hover) var(--ease-out), transform var(--t-hover) var(--ease-out),
-      border-color var(--t-hover) var(--ease-out), visibility 0s;
+      border-color var(--t-hover) var(--ease-out), box-shadow var(--t-hover) var(--ease-out);
   }
+  .gallery-nav.prev { grid-area: prev; }
+  .gallery-nav.next { grid-area: next; }
   .gallery-nav svg { width: 22px; height: 22px; }
-  .gallery-nav.prev { inset-inline-start: -22px; }
-  .gallery-nav.next { inset-inline-end: -22px; }
   .gallery-nav.prev svg { transform: scaleX(-1); }
   [dir='rtl'] .gallery-nav.prev svg { transform: none; }
   [dir='rtl'] .gallery-nav.next svg { transform: scaleX(-1); }
   .gallery-nav:hover { transform: scale(1.08); border-color: var(--line-hover); }
   .gallery-nav:active { transform: scale(0.96); }
   .gallery-nav:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
-  .gallery-nav:disabled {
-    opacity: 0; visibility: hidden; pointer-events: none;
-    transition: opacity var(--t-hover) var(--ease-out), visibility 0s var(--t-hover);
-  }
+  .gallery-nav:disabled { opacity: 0.35; box-shadow: none; cursor: default; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gallery-nav, .gallery-nav:disabled { transition: none; }
+  .gallery-nav { transition: none; }
   .gallery-nav:hover, .gallery-nav:active { transform: none; }
 }
 
