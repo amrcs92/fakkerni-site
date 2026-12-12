@@ -489,13 +489,40 @@ def index(lang):
         prev.disabled = x < 2;
         next.disabled = x + gallery.clientWidth >= gallery.scrollWidth - 2;
       }};
+      // The browser's own smooth scroll is too quick and can't be slowed, so glide by hand: 900ms, ease in-out.
+      // Snapping is paused while gliding (it would jump ahead) and the target is always a snap point or an end.
+      const GLIDE = 900;
+      const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      let glide = null; // {{ from, to, start, frame }}
+      const stopGlide = () => {{
+        if (!glide) return;
+        cancelAnimationFrame(glide.frame);
+        glide = null;
+        gallery.style.scrollSnapType = '';
+      }};
       const go = (dir) => {{
         const card = gallery.querySelector('figure');
         const step = card.offsetWidth + parseFloat(getComputedStyle(gallery).columnGap || 20);
         const cards = Math.max(1, Math.floor(gallery.clientWidth / step));
-        const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-        gallery.scrollBy({{ left: dir * (rtl ? -1 : 1) * cards * step, behavior: smooth ? 'smooth' : 'auto' }});
+        const range = gallery.scrollWidth - gallery.clientWidth; // scrollLeft runs 0..range, or -range..0 in RTL
+        const from = gallery.scrollLeft;
+        const base = glide ? glide.to : from; // a second click continues from where the first one was going
+        const to = Math.min(rtl ? 0 : range, Math.max(rtl ? -range : 0, base + dir * (rtl ? -1 : 1) * cards * step));
+        stopGlide();
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {{ gallery.scrollLeft = to; return; }}
+        gallery.style.scrollSnapType = 'none';
+        glide = {{ from, to, start: performance.now(), frame: 0 }};
+        const tick = (now) => {{
+          if (!glide) return;
+          const t = Math.min(1, (now - glide.start) / GLIDE);
+          gallery.scrollLeft = glide.from + (glide.to - glide.from) * ease(t);
+          if (t < 1) glide.frame = requestAnimationFrame(tick);
+          else stopGlide();
+        }};
+        glide.frame = requestAnimationFrame(tick);
       }};
+      // A wheel, drag or touch takes over from the glide.
+      ['wheel', 'pointerdown', 'touchstart'].forEach((type) => gallery.addEventListener(type, stopGlide, {{ passive: true }}));
       prev.addEventListener('click', () => go(-1));
       next.addEventListener('click', () => go(1));
       let frame = 0;
