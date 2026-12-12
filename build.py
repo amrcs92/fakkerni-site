@@ -22,6 +22,7 @@ ICONS = {
     "bell": '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
     "speak": '<path d="M5 19.5 6.3 16A7.5 7.5 0 1 1 9 18.6z"/><path d="M9.5 10.5v2M12 9v5M14.5 10.5v2"/>',
     "pill": '<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.2 9.2 5.6 5.6"/>',
+    "chevron": '<path d="m9.5 6 6 6-6 6"/>',
     "cloud": '<path d="M7 18.5h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18.5z"/><path d="m9.5 14 2 2 3.5-3.5"/>',
     "power": '<path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/>',
     "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
@@ -79,6 +80,8 @@ T = {
         "gallery_h": "A closer look",
         "gallery_p": "Ten main screens, in light and dark.",
         "light": "Light",
+        "prev": "Previous screenshots",
+        "next": "Next screenshots",
         "dark": "Dark",
         "shots": [("home", "Reminders"), ("alarm", "Alarm: snooze up to 6 hours"), ("voice", "Choose the speaking voice"), ("several-alarms", "Several alarms at once"), ("done-today", "Done today"), ("history", "History"), ("history-sheet", "History entry"), ("edit", "Edit reminder"), ("completed", "Completed reminder"), ("medication", "Medication"), ("settings", "Settings"), ("clear-history", "Clear history"), ("backup", "Backup")],
         "install_h": "Get Fakkerni",
@@ -158,6 +161,8 @@ T = {
         "gallery_h": "نظرة أقرب",
         "gallery_p": "عشر شاشات رئيسية، بالمظهر الفاتح والداكن.",
         "light": "فاتح",
+        "prev": "الصور السابقة",
+        "next": "الصور التالية",
         "dark": "داكن",
         "shots": [("home", "التذكيرات"), ("alarm", "المنبّه: غفوة حتى ٦ ساعات"), ("voice", "اختر صوت النطق"), ("several-alarms", "عدة تنبيهات معاً"), ("done-today", "تم اليوم"), ("history", "السجل"), ("history-sheet", "إدخال في السجل"), ("edit", "تعديل التذكير"), ("completed", "تذكير مكتمل"), ("medication", "الأدوية"), ("settings", "الإعدادات"), ("clear-history", "مسح السجل"), ("backup", "النسخ الاحتياطي")],
         "install_h": "احصل على فكّرني",
@@ -380,7 +385,11 @@ def index(lang):
           <button type="button" data-theme="light" aria-pressed="true">{t['light']}</button>
           <button type="button" data-theme="dark" aria-pressed="false">{t['dark']}</button>
         </div></div>
-        <div class="gallery">{shots('light')}</div>
+        <div class="gallery-wrap">
+          <div class="gallery" id="gallery">{shots('light')}</div>
+          <button type="button" class="gallery-nav prev" aria-controls="gallery" aria-label="{t['prev']}" disabled>{icon('chevron')}</button>
+          <button type="button" class="gallery-nav next" aria-controls="gallery" aria-label="{t['next']}">{icon('chevron')}</button>
+        </div>
       </div>
     </section>
 
@@ -469,6 +478,31 @@ def index(lang):
       b.addEventListener('click', () => fadeSwap(() => showShots(b.dataset.theme), b.dataset.theme)),
     );
     if (isDark()) showShots('dark');
+    // Gallery arrows (desktop, CSS shows them): scroll by the screenshots that fit, smoothly unless motion is reduced.
+    {{
+      const gallery = document.getElementById('gallery');
+      const prev = document.querySelector('.gallery-nav.prev');
+      const next = document.querySelector('.gallery-nav.next');
+      const rtl = document.documentElement.dir === 'rtl';
+      const update = () => {{
+        const x = Math.abs(gallery.scrollLeft); // negative in RTL
+        prev.disabled = x < 2;
+        next.disabled = x + gallery.clientWidth >= gallery.scrollWidth - 2;
+      }};
+      const go = (dir) => {{
+        const card = gallery.querySelector('figure');
+        const step = card.offsetWidth + parseFloat(getComputedStyle(gallery).columnGap || 20);
+        const cards = Math.max(1, Math.floor(gallery.clientWidth / step));
+        const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        gallery.scrollBy({{ left: dir * (rtl ? -1 : 1) * cards * step, behavior: smooth ? 'smooth' : 'auto' }});
+      }};
+      prev.addEventListener('click', () => go(-1));
+      next.addEventListener('click', () => go(1));
+      let frame = 0;
+      gallery.addEventListener('scroll', () => {{ cancelAnimationFrame(frame); frame = requestAnimationFrame(update); }}, {{ passive: true }});
+      addEventListener('resize', update);
+      update();
+    }}
     document.addEventListener('themechange', (e) => showShots(e.detail));
     // Latest release facts (version, size, checksum) from GitHub; the page works without them.
     fetch('https://api.github.com/repos/{REPO}/releases/latest')
