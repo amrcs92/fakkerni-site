@@ -1,10 +1,12 @@
 """Builds the Fakkerni website (English at /, Arabic at /ar/) from one template.
 
-Run: python build.py   (writes index.html, privacy.html, ar/index.html, ar/privacy.html)
+Run: python build.py   (writes index.html, privacy.html, ar/index.html, ar/privacy.html and sitemap.xml)
 Policy texts live in content/privacy.en.html and content/privacy.ar.html.
 """
 
+import datetime
 import os
+import re
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = "amrcs92/fakkerni-site"
@@ -523,8 +525,7 @@ def index(lang):
 </body>
 </html>
 """
-    out = os.path.join(ROOT, "ar" if lang == "ar" else "", "index.html")
-    open(out, "w", encoding="utf-8", newline="\n").write(html)
+    write(("ar/" if lang == "ar" else ""), html)
 
 
 def privacy(lang):
@@ -540,12 +541,63 @@ def privacy(lang):
         + footer(t, lang, prefix, "./", "privacy.html")
         + "</body>\n</html>\n"
     )
-    out = os.path.join(ROOT, "ar" if lang == "ar" else "", "privacy.html")
+    write(("ar/" if lang == "ar" else "") + "privacy.html", html)
+
+
+# Pages whose HTML changed in this build, by path under SITE ("" is the English home page).
+CHANGED = set()
+
+
+def write(page, html):
+    # "" and "ar/" are folders: their file is index.html.
+    out = os.path.join(ROOT, *page.split("/")[:-1], page.split("/")[-1] or "index.html")
+    try:
+        old = open(out, encoding="utf-8").read().replace("\r\n", "\n")
+    except FileNotFoundError:
+        old = None
+    if old != html:
+        CHANGED.add(page)
     open(out, "w", encoding="utf-8", newline="\n").write(html)
+
+
+def sitemap():
+    """Writes sitemap.xml. A page's lastmod moves to today only when its HTML changed in this build."""
+    path = os.path.join(ROOT, "sitemap.xml")
+    try:
+        found = re.findall(r"<loc>(.*?)</loc>\s*<lastmod>(.*?)</lastmod>", open(path, encoding="utf-8").read())
+        known = dict(found)
+    except FileNotFoundError:
+        known = {}
+    today = datetime.date.today().isoformat()
+    urls = []
+    for page in ("", "privacy.html"):
+        for lang in ("en", "ar"):
+            path_ = ("ar/" if lang == "ar" else "") + page
+            loc = SITE + path_
+            lastmod = today if path_ in CHANGED or loc not in known else known[loc]
+            priority = "1.0" if page == "" else "0.5"
+            freq = "monthly" if page == "" else "yearly"
+            urls.append(f"""  <url>
+    <loc>{loc}</loc>
+    <lastmod>{lastmod}</lastmod>
+    <changefreq>{freq}</changefreq>
+    <priority>{priority}</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="{SITE}{page}"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="{SITE}ar/{page}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{page}"/>
+  </url>
+""")
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<?xml-stylesheet type="text/xsl" href="sitemap.xsl"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+           '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+           + "".join(urls) + "</urlset>\n")
+    open(path, "w", encoding="utf-8", newline="\n").write(xml)
 
 
 if __name__ == "__main__":
     for language in ("en", "ar"):
         index(language)
         privacy(language)
+    sitemap()
     print("built")
