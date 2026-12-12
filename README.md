@@ -7,10 +7,10 @@
 
 # Fakkerni website · موقع فكّرني
 
-Public home page and privacy policy for the Fakkerni Android app, served by GitHub Pages:
+Public home page and privacy policy for the Fakkerni Android app, live at **[amrashraf.dev/fakkerni-site](https://amrashraf.dev/fakkerni-site/)**:
 
-- Home: https://amrcs92.github.io/fakkerni-site/ · العربية: https://amrcs92.github.io/fakkerni-site/ar/
-- Privacy policy: https://amrcs92.github.io/fakkerni-site/privacy.html · العربية: https://amrcs92.github.io/fakkerni-site/ar/privacy.html
+- Home: https://amrashraf.dev/fakkerni-site/ · العربية: https://amrashraf.dev/fakkerni-site/ar/
+- Privacy policy: https://amrashraf.dev/fakkerni-site/privacy.html · العربية: https://amrashraf.dev/fakkerni-site/ar/privacy.html
 
 ## Support · ادعمني
 
