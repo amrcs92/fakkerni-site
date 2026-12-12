@@ -478,7 +478,7 @@ def index(lang):
       b.addEventListener('click', () => fadeSwap(() => showShots(b.dataset.theme), b.dataset.theme)),
     );
     if (isDark()) showShots('dark');
-    // Gallery arrows (desktop, CSS shows them): scroll by the screenshots that fit, smoothly unless motion is reduced.
+    // Gallery arrows (desktop, CSS shows them beside the gallery): scroll by the screenshots that fit, smoothly unless motion is reduced.
     {{
       const gallery = document.getElementById('gallery');
       const prev = document.querySelector('.gallery-nav.prev');
