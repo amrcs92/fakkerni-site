@@ -319,7 +319,8 @@ footer small { color: var(--ink3); width: 100%; }
 .btn-coffee svg { width: 22px; height: 22px; }
 .support-art { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .support-cup { width: 236px; height: 236px; border-radius: 50%; background: var(--coffee-tint); display: grid; place-items: center; color: var(--ink); }
-.support-cup svg { width: 150px; height: 150px; }
+.support-cup svg { width: 150px; height: 150px; overflow: visible; }
+.support-cup .steam { opacity: 0.45; transform-box: fill-box; transform-origin: 50% 100%; }
 .support-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .support-chips li {
   display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--ink2);
@@ -444,6 +445,11 @@ footer small { color: var(--ink3); width: 100%; }
   .motion [data-reveal].is-in { animation: reveal var(--t-reveal) var(--ease-out) calc(var(--i, 0) * 70ms) both; }
 
   .faq details[open] p { animation: faq-open 320ms var(--ease-out); }
+
+  /* Coffee steam: three wisps rise, sway and fade one after another */
+  .support-cup .steam { animation: steam 2.8s ease-in-out infinite; }
+  .support-cup .steam:nth-of-type(2) { animation-delay: -0.95s; }
+  .support-cup .steam:nth-of-type(3) { animation-delay: -1.9s; }
 }
 @keyframes rise { from { opacity: 0; translate: 0 14px; } }
 @keyframes rise-phone { from { opacity: 0; translate: 0 var(--rise); } }
@@ -453,6 +459,13 @@ footer small { color: var(--ink3); width: 100%; }
 @keyframes ping { 0% { opacity: 0.6; scale: 1; } 80%, 100% { opacity: 0; scale: 3; } }
 @keyframes reveal { from { opacity: 0; translate: 0 18px; } }
 @keyframes faq-open { from { opacity: 0; translate: 0 -4px; } }
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(10px) scaleY(0.6); }
+  20% { opacity: 0.6; }
+  45% { transform: translate(2px, -2px) scaleY(1) skewX(-8deg); }
+  70% { opacity: 0.4; transform: translate(-2px, -10px) scaleY(1.1) skewX(8deg); }
+  100% { opacity: 0; transform: translate(1px, -20px) scaleY(1.2) skewX(-4deg); }
+}
 
 /* Theme switch: the page cross-fades while the sun spins and shrinks away and the moon spins in (and
    back). Built on View Transitions (see the footer script). Other browsers fade the colours and spin the

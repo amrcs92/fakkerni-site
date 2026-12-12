@@ -34,8 +34,8 @@ ICONS = {
 # The Support band's cup: steam, a marigold cup with a heart, a saucer.
 CUP = (
     '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" '
-    'stroke-linejoin="round" aria-hidden="true"><path d="M46 20c-6 7 6 11 0 18M60 14c-6 7 6 11 0 18M74 20c-6 7 6 11 0 18" '
-    'opacity="0.45"/><path d="M28 46h64v22a26 26 0 0 1-26 26h-12a26 26 0 0 1-26-26z" fill="#ffb627"/>'
+    'stroke-linejoin="round" aria-hidden="true"><path class="steam" d="M46 20c-6 7 6 11 0 18"/>'
+    '<path class="steam" d="M60 14c-6 7 6 11 0 18"/><path class="steam" d="M74 20c-6 7 6 11 0 18"/><path d="M28 46h64v22a26 26 0 0 1-26 26h-12a26 26 0 0 1-26-26z" fill="#ffb627"/>'
     '<path d="M92 54h6a12 12 0 0 1 0 24h-8"/><path d="M18 104h84"/>'
     '<path d="M60 80c-8-6-12-9-12-14a6 6 0 0 1 12-2.5 6 6 0 0 1 12 2.5c0 5-4 8-12 14z" fill="#1e1b4b" stroke="none"/></svg>'
 )
