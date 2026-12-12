@@ -72,7 +72,7 @@
           <h1>Sitemap</h1>
           <p>
             <xsl:value-of select="count(sm:urlset/sm:url)"/> pages on
-            <a href="https://amrcs92.github.io/fakkerni-site/">Fakkerni</a>.
+            <a href="https://amrashraf.dev/fakkerni-site/">Fakkerni</a>.
             This file helps search engines find the site's pages.
           </p>
           <div class="card">
