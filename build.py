@@ -12,6 +12,7 @@ DOWNLOAD = f"https://github.com/{REPO}/releases/latest/download/fakkerni.apk"
 RELEASES = f"https://github.com/{REPO}/releases"
 PLAY = "https://play.google.com/store/apps/details?id=com.amrcs92.fakkerni"
 CONTACT = "amrcs1992@gmail.com"
+COFFEE = "https://ko-fi.com/amrashraf92"
 
 ICONS = {
     "bell": '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
@@ -24,7 +25,18 @@ ICONS = {
     "download": '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
     "moon": '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    "heart": '<path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z"/>',
+    "coffee": '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3.5c-.6.8.6 1.6 0 2.5M12 3.5c-.6.8.6 1.6 0 2.5"/>',
 }
+
+# The Support band's cup: steam, a marigold cup with a heart, a saucer.
+CUP = (
+    '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" '
+    'stroke-linejoin="round" aria-hidden="true"><path d="M46 20c-6 7 6 11 0 18M60 14c-6 7 6 11 0 18M74 20c-6 7 6 11 0 18" '
+    'opacity="0.45"/><path d="M28 46h64v22a26 26 0 0 1-26 26h-12a26 26 0 0 1-26-26z" fill="#ffb627"/>'
+    '<path d="M92 54h6a12 12 0 0 1 0 24h-8"/><path d="M18 104h84"/>'
+    '<path d="M60 80c-8-6-12-9-12-14a6 6 0 0 1 12-2.5 6 6 0 0 1 12 2.5c0 5-4 8-12 14z" fill="#1e1b4b" stroke="none"/></svg>'
+)
 
 
 def icon(name):
@@ -90,6 +102,12 @@ T = {
             "Data stays on your phone",
             "Optional backups to your own Google Drive or a folder, encrypted if you like",
         ],
+        "support_tag": "Support this project",
+        "support_h": "Found Fakkerni useful?",
+        "support_p": "Fakkerni is free, with no ads and no tracking. If it helps you or someone you care for, you can buy me a coffee. Every cup helps keep it free and keeps new versions coming.",
+        "support_cta": "Buy me a coffee",
+        "support_note": "One time, any amount. Thank you!",
+        "support_chips": ["Free", "No ads", "No tracking"],
         "faq_h": "Questions",
         "faq": [
             ("Is Fakkerni free?", "Yes. No ads, no subscriptions and no in-app purchases."),
@@ -163,6 +181,12 @@ T = {
             "تبقى بياناتك على هاتفك",
             "نسخ اختيارية إلى Google Drive الخاص بك أو مجلد، مشفّرة إن أردت",
         ],
+        "support_tag": "ادعم هذا المشروع",
+        "support_h": "وجدت فكّرني مفيداً؟",
+        "support_p": "فكّرني مجاني، بلا إعلانات ولا تتبّع. إن كان يساعدك أو يساعد من تهتم بهم، يمكنك أن تشتري لي فنجان قهوة. كل فنجان يساعد على إبقائه مجانياً وعلى وصول إصدارات جديدة.",
+        "support_cta": "اشترِ لي قهوة",
+        "support_note": "مرة واحدة، وبأي مبلغ. شكراً لك!",
+        "support_chips": ["مجاني", "بلا إعلانات", "بلا تتبّع"],
         "faq_h": "أسئلة شائعة",
         "faq": [
             ("هل فكّرني مجاني؟", "نعم. بلا إعلانات ولا اشتراكات ولا مشتريات داخل التطبيق."),
@@ -301,6 +325,7 @@ def index(lang):
     trust = "".join(f"<li>{icon('check')}{x}</li>" for x in t["trust"])
     steps = "".join(f"<li data-reveal><h4>{h}</h4><p>{p}</p></li>" for h, p in t["steps"])
     checks = "".join(f"<li data-reveal>{icon('check')}<span>{x}</span></li>" for x in t["checks"])
+    chips = "".join(f"<li>{icon('check')}{x}</li>" for x in t["support_chips"])
     play_badge = (
         f'<a class="play-badge" href="{PLAY}&amp;hl={lang}"><img src="{prefix}assets/google-play-{lang}.png" '
         f'alt="{t["play_alt"]}" width="564" height="168"></a>'
@@ -391,6 +416,26 @@ def index(lang):
             <a class="btn btn-ghost" href="privacy.html">{t['privacy_link']}</a>
           </div>
           <ul class="checks">{checks}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="support" style="padding-top: 0">
+      <div class="container">
+        <div class="support-band" data-reveal>
+          <div>
+            <span class="support-tag">{icon('heart')}{t['support_tag']}</span>
+            <h2>{t['support_h']}</h2>
+            <p>{t['support_p']}</p>
+            <div class="support-cta">
+              <a class="btn btn-coffee" href="{COFFEE}" target="_blank" rel="noopener">{icon('coffee')}{t['support_cta']}</a>
+              <small>{t['support_note']}</small>
+            </div>
+          </div>
+          <div class="support-art" aria-hidden="true">
+            <div class="support-cup">{CUP}</div>
+            <ul class="support-chips">{chips}</ul>
+          </div>
         </div>
       </div>
     </section>
