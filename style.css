@@ -202,6 +202,17 @@ section.block { padding: 88px 0; }
 .gallery .phone { position: static; width: 220px; padding: 7px; border-radius: 32px; }
 .gallery .phone img { border-radius: 26px; }
 .gallery figcaption { margin-top: 12px; font-weight: 500; color: var(--ink2); font-size: 15px; }
+/* Gallery scrollbar in the site's colours: a slim rounded track in the line colour and a pill thumb in the
+   brand colour (indigo in light, lavender in dark) that turns mint under the pointer. Chrome, Edge and Safari
+   use the ::-webkit-scrollbar rules; Firefox, which has no such rules, gets scrollbar-color. */
+.gallery::-webkit-scrollbar { height: 8px; }
+.gallery::-webkit-scrollbar-track { background: var(--line); border-radius: 999px; margin-inline: 4px; }
+.gallery::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 999px; }
+.gallery::-webkit-scrollbar-thumb:hover { background: var(--mint); }
+.gallery::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+@supports not selector(::-webkit-scrollbar) {
+  .gallery { scrollbar-width: thin; scrollbar-color: var(--primary) var(--line); }
+}
 /* Previous / next arrows: desktop with a mouse only; touch screens swipe. Each arrow has its own column
    beside the gallery, so it never covers a screenshot. Centred on the phones (8px top padding + half of a
    472px phone frame). Grid columns follow the reading way, and Arabic mirrors the chevrons. */
