@@ -79,7 +79,7 @@
 :root[data-theme='dark'] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 68px; } /* anchors land below the sticky top bar */
 body {
   margin: 0;
   background: var(--bg);
@@ -171,6 +171,89 @@ h1 { font-size: clamp(36px, 5.4vw, 58px); line-height: 1.1; margin: 20px 0 16px;
 }
 .trust li { display: flex; align-items: center; gap: 8px; color: var(--ink2); font-weight: 500; font-size: 15px; }
 .trust svg { width: 18px; height: 18px; color: var(--mint-ink); }
+
+/* ── Video stage ─────────────────────────────────────── */
+/* A dimmed screening room in both themes. The tour (16:9) and the short (9:16) sit side by side at the same
+   height: with the same bezel p on each, the tour's screen takes 256/337 of the width left after the gap and
+   the bezels (16:9 beside 9:16 is 256:81). Each screen glows with its own picture once the stage is in view. */
+.stage {
+  --stage: #1e1b4b; --stage-ink: #f7f5ff; --stage-ink2: #c9c6ea; --stage-line: rgba(247, 245, 255, 0.14);
+  background: var(--stage); color: var(--stage-ink); overflow: hidden;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .stage { --stage: #07061a; } }
+:root[data-theme='dark'] .stage { --stage: #07061a; }
+.stage .section-head p { color: var(--stage-ink2); }
+.screens {
+  --gap: 36px; --bezel: 8px;
+  display: grid; align-items: start; column-gap: var(--gap);
+  grid-template-columns: calc((100% - var(--gap) - 4 * var(--bezel)) * 256 / 337 + 2 * var(--bezel)) minmax(0, 1fr);
+}
+.screen { margin: 0; }
+.screen-frame {
+  position: relative; isolation: isolate; padding: var(--bezel); border-radius: 26px;
+  background: #0b0a1a; box-shadow: 0 0 0 1px var(--stage-line), 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+}
+.screen-frame::before {
+  content: ''; position: absolute; z-index: -1; inset: 4% 2%; border-radius: inherit;
+  background: var(--poster) center / cover; filter: blur(56px) saturate(1.4);
+  opacity: 0; scale: 0.85; pointer-events: none;
+  transition: opacity 1400ms var(--ease-out), scale 1400ms var(--ease-out);
+}
+.is-lit .screen-frame::before { opacity: 0.55; scale: 1.06; }
+.screen-loop, .screen-frame iframe {
+  display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 18px;
+  background: #ecebfa; object-fit: cover;
+}
+.screen-short .screen-loop, .screen-short iframe { aspect-ratio: 9 / 16; }
+.screen-play {
+  position: absolute; inset: var(--bezel); display: grid; place-content: center; justify-items: center; gap: 14px;
+  border: 0; border-radius: 18px; padding: 0; cursor: pointer; font: inherit; color: #1e1b4b;
+  background: radial-gradient(closest-side, rgba(30, 27, 75, 0.38), rgba(30, 27, 75, 0.08));
+}
+/* The play disc rings like the app's alarm: two soft circles spread from it, as on the ringing screen. */
+.screen-play .disc {
+  position: relative; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%;
+  background: var(--mint); box-shadow: 0 18px 40px -12px rgba(15, 122, 96, 0.7);
+  transition: scale var(--t-hover) var(--ease-out);
+}
+.screen-play .disc svg { width: 34px; height: 34px; margin-left: 4px; } /* play points right in every language */
+.screen-play .disc::before, .screen-play .disc::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--mint); opacity: 0;
+}
+.screen-cta {
+  font-size: 14px; font-weight: 700; color: #1e1b4b; background: rgba(247, 245, 255, 0.92);
+  border-radius: 999px; padding: 6px 14px; box-shadow: 0 8px 24px -10px rgba(30, 27, 75, 0.5);
+}
+.screen-len {
+  position: absolute; inset-block-end: calc(var(--bezel) + 12px); inset-inline-end: calc(var(--bezel) + 12px);
+  font-size: 13px; font-weight: 700; color: #f7f5ff; background: rgba(11, 10, 26, 0.78);
+  border-radius: 8px; padding: 3px 8px; pointer-events: none;
+}
+.screen-short .disc { width: 68px; height: 68px; }
+.screen-short .disc svg { width: 28px; height: 28px; }
+.screen figcaption { margin-top: 14px; text-align: center; font-weight: 500; color: var(--stage-ink2); font-size: 15px; }
+.is-playing .screen-len { display: none; }
+.stage-note { margin: 36px 0 0; text-align: center; font-size: 14px; color: var(--stage-ink2); }
+.stage-note a { color: var(--stage-ink); text-underline-offset: 3px; }
+.screen-play:focus-visible { outline: 3px solid var(--mint); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .screen-play:hover .disc { scale: 1.08; }
+}
+@media (hover: none) { .screen-play:active .disc { scale: 0.96; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .screen-play .disc::before { animation: ring 2.6s var(--ease-out) infinite; }
+  .screen-play .disc::after { animation: ring 2.6s var(--ease-out) 1.3s infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .screen-frame::before { transition: none; } }
+@keyframes ring { 0% { opacity: 0.7; scale: 1; } 100% { opacity: 0; scale: 1.9; } }
+@media (max-width: 900px) {
+  .screens { grid-template-columns: 1fr; row-gap: 40px; }
+  .screen-short { width: min(300px, 78%); justify-self: center; }
+  .screen-frame { border-radius: 22px; }
+  .screen-play .disc { width: 68px; height: 68px; }
+}
+/* On a phone the tour screen is small: the play disc alone, so the label never covers the duration. */
+@media (max-width: 560px) { .screen-tour .screen-cta { display: none; } }
 
 /* ── Sections ────────────────────────────────────────── */
 section.block { padding: 88px 0; }

@@ -15,6 +15,9 @@ RELEASES = f"https://github.com/{REPO}/releases"
 PLAY = "https://play.google.com/store/apps/details?id=com.amrcs92.fakkerni"
 CONTACT = "amrcs1992@gmail.com"
 COFFEE = "https://ko-fi.com/amrashraf92"
+CHANNEL = "https://www.youtube.com/@amrashrafserageldin"
+# The promo videos on YouTube: (key, YouTube id). Silent preview loops and posters live in assets/video/.
+VIDEOS = [("tour", "6Zz4IZbI_J0"), ("short", "Vc1N-BPxywo")]
 # The live address. Canonical links, og tags and the sitemap point here.
 SITE = "https://amrashraf.dev/fakkerni-site/"
 
@@ -23,6 +26,7 @@ ICONS = {
     "speak": '<path d="M5 19.5 6.3 16A7.5 7.5 0 1 1 9 18.6z"/><path d="M9.5 10.5v2M12 9v5M14.5 10.5v2"/>',
     "pill": '<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.2 9.2 5.6 5.6"/>',
     "chevron": '<path d="m9.5 6 6 6-6 6"/>',
+    "play": '<path d="M8 5.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2a.8.8 0 0 0-1.2.7z"/>',
     "cloud": '<path d="M7 18.5h10.5a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18.5z"/><path d="m9.5 14 2 2 3.5-3.5"/>',
     "power": '<path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/>',
     "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
@@ -64,7 +68,17 @@ T = {
         "lead": "Fakkerni (<bdi>فكّرني</bdi>, “remind me”) rings your reminders and medicine doses on time, even offline and right after a restart. Made Arabic first, with full English.",
         "cta": "Download the APK",
         "play_alt": "Get it on Google Play",
-        "cta2": "See screenshots",
+        "watch": "Watch the video",
+        "video_h": "See it ring",
+        "video_p": "A short tour of reminders that ring, talk and keep your medicine on time.",
+        "video_play": "Play with sound",
+        # Durations keep Latin digits, like version numbers: the Arabic zero reads as a dot (٠:٣٠).
+        "videos": {
+            "tour": ("The full tour", "1:14", "Play the full tour on YouTube, 1 minute 14 seconds"),
+            "short": ("The 30-second short", "0:30", "Play the 30-second short on YouTube"),
+        },
+        "video_note": "The videos play from YouTube when you press play.",
+        "video_more": "More on YouTube",
         "meta": "Android 8.0 or later · Free · No ads",
         "trust": ["No account", "No ads", "No tracking", "Works offline", "Arabic and English"],
         "features_h": "Built to ring, every time",
@@ -145,7 +159,17 @@ T = {
         "lead": "يرنّ فكّرني بتذكيراتك وجرعات أدويتك في موعدها، حتى دون إنترنت وبعد إعادة تشغيل الهاتف مباشرة. صُمّم بالعربية أولاً مع دعم كامل للإنجليزية.",
         "cta": "نزّل ملف APK",
         "play_alt": "احصل عليه من Google Play",
-        "cta2": "شاهد لقطات الشاشة",
+        "watch": "شاهد الفيديو",
+        "video_h": "شاهده يرنّ",
+        "video_p": "جولة قصيرة في تذكيرات ترنّ وتتكلّم وتُبقي أدويتك في موعدها. الفيديو بالإنجليزية.",
+        "video_play": "شغّل بالصوت",
+        # Durations keep Latin digits, like version numbers: the Arabic zero reads as a dot (٠:٣٠).
+        "videos": {
+            "tour": ("الجولة الكاملة", "1:14", "شغّل الجولة الكاملة على YouTube، دقيقة و١٤ ثانية"),
+            "short": ("النسخة القصيرة في ٣٠ ثانية", "0:30", "شغّل النسخة القصيرة على YouTube، ٣٠ ثانية"),
+        },
+        "video_note": "تُشغَّل الفيديوهات من YouTube عند الضغط على التشغيل.",
+        "video_more": "المزيد على YouTube",
         "meta": "أندرويد ٨ أو أحدث · مجاني · بلا إعلانات",
         "trust": ["بلا حساب", "بلا إعلانات", "بلا تتبّع", "يعمل دون إنترنت", "عربي وإنجليزي"],
         "features_h": "صُمّم ليرنّ، في كل مرة",
@@ -346,6 +370,21 @@ def index(lang):
         f'<a class="play-badge" href="{PLAY}&amp;hl={lang}"><img src="{prefix}assets/google-play-{lang}.png" '
         f'alt="{t["play_alt"]}" width="564" height="168"></a>'
     )
+    play_disc = (
+        '<span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="'
+        'M8 5.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2a.8.8 0 0 0-1.2.7z"/></svg></span>'
+    )
+    screens = "".join(
+        f'<figure class="screen screen-{k}" data-reveal><div class="screen-frame" data-yt="{yt}" '
+        f'style="--poster: url(\'{prefix}assets/video/{k}-poster.webp\')">'
+        f'<video class="screen-loop" muted playsinline preload="none" poster="{prefix}assets/video/{k}-poster.webp" '
+        f'aria-hidden="true" tabindex="-1"><source src="{prefix}assets/video/{k}-preview.mp4" type="video/mp4"></video>'
+        f'<button type="button" class="screen-play" aria-label="{t["videos"][k][2]}">{play_disc}'
+        f'<span class="screen-cta">{t["video_play"]}</span></button>'
+        f'<span class="screen-len" dir="ltr" aria-hidden="true">{t["videos"][k][1]}</span></div>'
+        f'<figcaption>{t["videos"][k][0]}</figcaption></figure>'
+        for k, yt in VIDEOS
+    )
     faq = "".join(f"<details data-reveal><summary>{q}</summary><p>{a}</p></details>" for q, a in t["faq"])
     html = head(t, lang, prefix, t["title"]) + topbar(t, lang, prefix, "./", other) + f"""
   <main>
@@ -357,7 +396,7 @@ def index(lang):
           <p class="lead">{t['lead']}</p>
           <div class="cta">
             {play_badge}
-            <a class="btn btn-ghost" href="#screenshots">{t['cta2']}</a>
+            <a class="btn btn-ghost btn-watch" href="#video">{icon('play')}{t['watch']}</a>
           </div>
           <p class="meta">{t['meta']}</p>
           <p class="release-line"><a href="#whats-new">{t['news_link']} <span class="rel-v" dir="ltr">{t['loading']}</span></a><span aria-hidden="true">·</span><a href="{RELEASES}">{t['all_versions']}</a></p>
@@ -370,6 +409,14 @@ def index(lang):
     </section>
 
     <div class="trust"><div class="container"><ul>{trust}</ul></div></div>
+
+    <section class="block stage" id="video" aria-labelledby="video-h">
+      <div class="container">
+        <div class="section-head" data-reveal><h2 id="video-h">{t['video_h']}</h2><p>{t['video_p']}</p></div>
+        <div class="screens">{screens}</div>
+        <p class="stage-note" data-reveal>{t['video_note']} <a href="{CHANNEL}" target="_blank" rel="noopener">{t['video_more']}</a></p>
+      </div>
+    </section>
 
     <section class="block" id="features">
       <div class="container">
@@ -529,6 +576,55 @@ def index(lang):
       gallery.addEventListener('scroll', () => {{ cancelAnimationFrame(frame); frame = requestAnimationFrame(update); }}, {{ passive: true }});
       addEventListener('resize', update);
       update();
+    }}
+    // Promo videos: each screen runs a short silent loop of its video while it is on screen (not under reduce
+    // motion or data saver). Nothing loads from YouTube until a visitor presses play; then the player takes the
+    // screen's place, from youtube-nocookie.com. The hero's Watch button scrolls here and starts the tour.
+    {{
+      const frames = [...document.querySelectorAll('.screen-frame')];
+      const stage = document.getElementById('video');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+      const LOOPS = 3; // each preview plays three times, then rests on its first frame; hovering plays it again
+      const playLoop = (v) => {{ v.dataset.runs = '0'; v.play().catch(() => {{}}); }};
+      frames.forEach((frame) => {{
+        const v = frame.querySelector('video');
+        v.addEventListener('ended', () => {{
+          const runs = Number(v.dataset.runs || 0) + 1;
+          v.dataset.runs = String(runs);
+          if (runs < LOOPS) v.play().catch(() => {{}});
+          else v.currentTime = 0;
+        }});
+        frame.addEventListener('mouseenter', () => {{ if (!calm && v.isConnected && v.paused) playLoop(v); }});
+        frame.querySelector('.screen-play').addEventListener('click', () => start(frame));
+      }});
+      const start = (frame) => {{
+        if (frame.classList.contains('is-playing')) return;
+        const button = frame.querySelector('.screen-play');
+        const iframe = document.createElement('iframe');
+        iframe.src = 'https://www.youtube-nocookie.com/embed/' + frame.dataset.yt + '?autoplay=1&rel=0&playsinline=1&hl={lang}';
+        iframe.title = button.getAttribute('aria-label');
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        iframe.allowFullscreen = true;
+        frame.querySelector('video').remove();
+        button.remove();
+        frame.classList.add('is-playing');
+        frame.appendChild(iframe);
+        iframe.focus();
+        // Only one sound at a time: the other screen's loop pauses.
+        frames.forEach((f) => {{ const v = f.querySelector('video'); if (v) v.pause(); }});
+      }};
+      if ('IntersectionObserver' in window) {{
+        new IntersectionObserver((entries) => entries.forEach((e) => {{
+          stage.classList.toggle('is-lit', e.isIntersecting || stage.classList.contains('is-lit'));
+          frames.forEach((f) => {{
+            const v = f.querySelector('video');
+            if (!v || calm) return;
+            if (e.isIntersecting && v.paused && v.dataset.runs !== String(LOOPS)) playLoop(v);
+            if (!e.isIntersecting) v.pause();
+          }});
+        }}), {{ threshold: 0.35 }}).observe(stage.querySelector('.screens'));
+      }} else stage.classList.add('is-lit');
+      document.querySelector('.btn-watch').addEventListener('click', () => start(frames[0]));
     }}
     document.addEventListener('themechange', (e) => showShots(e.detail));
     // Latest release facts (version, size, checksum) from GitHub; the page works without them.
